@@ -1,0 +1,180 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><title>Parsing Techniques Explorer</title>
+<style>
+:root{color-scheme:dark;--bg:#0a0e1a;--cd:#121830;--bd:#243055;--tx:#e6ebff;--mu:#8b97c4;--a:#5eead4;--b:#818cf8;--c:#f472b6;--g:#4ade80;--r:#f87171;--y:#fbbf24;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(900px 500px at 10% -10%,#26226b55,transparent),radial-gradient(800px 500px at 100% 0,#0e5f6a44,transparent),var(--bg);color:var(--tx);font:15px/1.6 Inter,system-ui,Segoe UI,sans-serif}
+header{padding:28px 20px 8px;text-align:center}h1{margin:0;font-size:clamp(26px,5vw,42px);background:linear-gradient(90deg,var(--a),var(--b),var(--c));-webkit-background-clip:text;background-clip:text;color:transparent}
+.sub{color:var(--mu);margin:6px 0 0}
+nav{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:#0a0e1acc;backdrop-filter:blur(10px);padding:10px;display:flex;gap:6px;flex-wrap:wrap;justify-content:center;border-bottom:1px solid var(--bd)}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:#0a0e1a;z-index:10}
+nav .g{color:var(--mu);font-size:11px;text-transform:uppercase;letter-spacing:.1em;align-self:center;margin:0 4px 0 10px}
+nav button{background:var(--cd);color:var(--tx);border:1px solid var(--bd);padding:7px 13px;border-radius:99px;cursor:pointer;font:inherit;font-size:13px;transition:.2s}
+nav button:hover{border-color:var(--b)}nav button.on{background:linear-gradient(135deg,var(--b),var(--c));border-color:transparent;font-weight:600}
+main{max-width:1180px;margin:auto;padding:18px}
+.badge{display:inline-block;font-size:11px;letter-spacing:.1em;text-transform:uppercase;padding:3px 10px;border-radius:99px;background:#5eead422;color:var(--a);border:1px solid #5eead455}
+h2{font-size:30px;margin:8px 0}h3{margin:0 0 8px;font-size:16px;color:var(--a)}
+.card{background:linear-gradient(160deg,#151c3a,var(--cd));border:1px solid var(--bd);border-radius:16px;padding:18px;margin:14px 0;box-shadow:0 8px 30px #0006}
+.g2{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:14px}.g2 .card{margin:0}
+ol{padding-left:20px;margin:0}li{margin:5px 0}code,.pr{font-family:ui-monospace,Consolas,monospace}
+.pr{background:#0a0e1a;border:1px solid var(--bd);border-radius:8px;padding:2px 10px;margin:4px 0;display:block;color:var(--y);font-size:14px}
+.pr small{color:var(--mu)}.note{border-left:3px solid var(--c);padding:6px 12px;background:#f472b614;border-radius:0 8px 8px 0;margin-top:10px;color:#ffd1e6}
+.ctl{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:10px}
+.ctl button,.rb{background:#1d2650;color:var(--tx);border:1px solid var(--bd);border-radius:8px;padding:6px 12px;cursor:pointer;font:inherit}.ctl button:hover,.rb:hover{background:var(--b)}
+input,select{background:#0a0e1a;color:var(--tx);border:1px solid var(--bd);border-radius:8px;padding:6px 10px;font:inherit;font-family:ui-monospace,monospace}
+.sp{display:grid;grid-template-columns:minmax(300px,1.1fr) minmax(300px,1fr);gap:14px}@media(max-width:820px){.sp{grid-template-columns:1fr}}
+.tw{max-height:430px;overflow:auto;position:relative;border:1px solid var(--bd);border-radius:10px}
+table{border-collapse:collapse;width:100%;font-size:13px}th,td{padding:6px 9px;border-bottom:1px solid #1d2650;text-align:left;vertical-align:top}th{background:#1a2248;position:sticky;top:0;color:var(--a);z-index:1}
+td.m{font-family:ui-monospace,monospace}tr.on td{background:#818cf833;box-shadow:inset 3px 0 var(--c)}tr.fut{opacity:.3}tr{cursor:pointer}
+.sn{background:var(--b);color:#fff;border-radius:5px;padding:0 6px;margin:0 3px 0 4px;font-size:12px}i{font-style:normal;color:var(--y)}
+.er{color:var(--r)}.sh{color:var(--g)}.rc{color:var(--c)}.ok{color:var(--a);font-weight:700}.cf{background:#f8717133;color:var(--r)}
+.tv{border:1px solid var(--bd);border-radius:10px;overflow:auto;background:#0a0e1a;padding:8px;min-height:200px;text-align:center}.tv svg{max-width:none}
+.nd rect{stroke-width:1.5}.nd text{font:600 13px ui-monospace,monospace;text-anchor:middle;fill:#fff}
+.nd.nt rect{fill:#3b3f94;stroke:var(--b)}.nd.m rect{fill:#14532d;stroke:var(--g)}.nd.p rect{fill:#161d3d;stroke:#4a5588;stroke-dasharray:4}.nd.p text{fill:#8b97c4}.nd.f rect{fill:#7f1d1d;stroke:var(--r)}
+.ln{stroke:#5b6aa8;stroke-width:1.5;fill:none}
+.lg{font-size:12px;color:var(--mu);margin-top:6px}.lg b{display:inline-block;width:10px;height:10px;border-radius:3px;margin:0 4px 0 10px}
+.st{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:10px}.st div{background:#0a0e1a;border:1px solid var(--bd);border-radius:10px;padding:8px 10px;font:12.5px/1.5 ui-monospace,monospace}
+.st h4{margin:0 0 4px;color:var(--c);font-size:13px}.st em{color:var(--mu);font-style:normal;display:block;border-top:1px dashed var(--bd);margin-top:4px;padding-top:3px}
+.cm td:nth-child(2){text-align:center;color:var(--a);font-weight:600;width:28%}.cm td:first-child,.cm td:last-child{width:36%;text-align:center}.cm td.w{background:#4ade8018}
+.bar{height:8px;border-radius:5px;background:#1d2650;margin-top:3px}.bar i{display:block;height:100%;border-radius:5px;background:linear-gradient(90deg,var(--b),var(--a))}
+.ver{margin-top:12px;padding:12px;border-radius:10px;background:#818cf81f;border:1px solid #818cf855}
+footer{text-align:center;color:var(--mu);padding:24px;font-size:13px}
+</style></head><body>
+<header><h1>Parsing Techniques Explorer</h1><p class="sub">Top-down · Bottom-up · LR family — step through every parse, watch the tree grow, then compare.</p></header>
+<nav id="nav"></nav><main id="app"></main><footer>Use ◀ ▶ or press Play · click any row in a trace to jump to that step</footer>
+<script>
+const $=s=>document.querySelector(s),clone=o=>JSON.parse(JSON.stringify(o)),N=(l,k,c)=>({l,k:k||[],c});
+const SR=[["E′",["E"]],["E",["E","+","T"]],["E",["T"]],["T",["T","*","F"]],["T",["F"]],["F",["(","E",")"]],["F",["id"]]];
+const CG=[["S′",["S"]],["S",["C","C"]],["C",["c","C"]],["C",["d"]]];
+/* ---------- LR engine (LR0/SLR, CLR, LALR) ---------- */
+function eng(gr,mode){const l1=mode!="lr0",nts=new Set(gr.map(r=>r[0])),first={},fol={};
+ const terms=[...new Set(gr.flatMap(r=>r[1]).filter(x=>!nts.has(x)))].concat("$");nts.forEach(x=>{first[x]=new Set();fol[x]=new Set()});
+ const fs=x=>nts.has(x)?first[x]:new Set([x]);
+ for(let ch=1;ch;){ch=0;gr.forEach(([l,r])=>fs(r[0]).forEach(t=>{if(!first[l].has(t)){first[l].add(t);ch=1}}))}
+ fol[gr[0][0]].add("$");
+ for(let ch=1;ch;){ch=0;gr.forEach(([l,r])=>r.forEach((B,i)=>{if(!nts.has(B))return;[...(r[i+1]?fs(r[i+1]):fol[l])].forEach(t=>{if(!fol[B].has(t)){fol[B].add(t);ch=1}})}))}
+ const k=i=>i.p+"."+i.d+"."+i.a;
+ const cl=I=>{const m=new Map(I.map(i=>[k(i),i])),q=[...I];while(q.length){const i=q.pop(),r=gr[i.p][1],B=r[i.d];if(nts.has(B)){const las=l1?(r[i.d+1]?[...fs(r[i.d+1])]:[i.a]):[""];gr.forEach(([L],p)=>{if(L==B)las.forEach(a=>{const n={p,d:0,a};if(!m.has(k(n))){m.set(k(n),n);q.push(n)}})})}}return[...m.values()]};
+ let S=[cl([{p:0,d:0,a:l1?"$":""}])],T=[],idx={};const sk=I=>I.map(k).sort().join("|");idx[sk(S[0])]=0;
+ for(let i=0;i<S.length;i++){T[i]={};[...new Set(S[i].map(x=>gr[x.p][1][x.d]).filter(Boolean))].forEach(X=>{const J=cl(S[i].filter(x=>gr[x.p][1][x.d]==X).map(x=>({...x,d:x.d+1}))),key=sk(J);if(!(key in idx)){idx[key]=S.length;S.push(J)}T[i][X]=idx[key]})}
+ if(mode=="lalr"){const core=I=>[...new Set(I.map(x=>x.p+"."+x.d))].sort().join("|"),g={},NS=[],mp=[],NT=[];
+  S.forEach((I,i)=>{const c=core(I);if(!(c in g)){g[c]=NS.length;NS.push([])}mp[i]=g[c];NS[g[c]].push(...I)});
+  S.forEach((_,i)=>{NT[mp[i]]=NT[mp[i]]||{};for(const X in T[i])NT[mp[i]][X]=mp[T[i][X]]});
+  S=NS.map(I=>[...new Map(I.map(x=>[k(x),x])).values()]);T=NT}
+ const act=S.map(()=>({})),gt=S.map(()=>({})),cf=[];
+ const put=(i,t,v)=>{if(act[i][t]&&!act[i][t].split("/").includes(v)){cf.push(`I${i} on ${t}: ${act[i][t]} / ${v}`);act[i][t]+="/"+v}else act[i][t]=v};
+ S.forEach((I,i)=>{I.forEach(x=>{const[L,r]=gr[x.p];if(x.d<r.length){const X=r[x.d];if(!nts.has(X))put(i,X,"s"+T[i][X])}else if(x.p==0)put(i,"$","acc");else(l1?[x.a]:[...fol[L]]).forEach(t=>put(i,t,"r"+x.p))});for(const X in T[i])if(nts.has(X))gt[i][X]=T[i][X]});
+ return{S,T,act,gt,terms,nts,cf,gr,l1}}
+function itxt(E,I){const m=new Map();I.forEach(x=>{const key=x.p+"."+x.d;if(!m.has(key))m.set(key,{...x,la:[]});m.get(key).la.push(x.a)});
+ return[...m.values()].map(x=>{const[L,r]=E.gr[x.p];return`${L} → ${r.slice(0,x.d).join(" ")} • ${r.slice(x.d).join(" ")}`.replace("  "," ")+(E.l1?`  , ${x.la.join("/")}`:"")}).join("\n")}
+function runLR(E,toks,showSt){const gr=E.gr,st=[{s:0}],w=[...toks,"$"],steps=[];let i=0;
+ const disp=()=>showSt?st.map(x=>`<b class=sn>${x.s}</b>${x.y?`<i>${x.y}</i>`:""}`).join(" "):"$ "+st.slice(1).map(x=>`<i>${x.y}</i>`).join(" ");
+ const snap=()=>clone(st.filter(x=>x.n).map(x=>x.n));
+ for(let n=0;n<200;n++){const s=st.at(-1).s,a=w[i],v=E.act[s][a],row={s:disp(),i:w.slice(i).join(" ")};
+  if(!v||v.includes("/")){row.a=`<span class=er>✖ Error / conflict at state ${s} on ‘${a}’</span>`;row.t=snap();steps.push(row);break}
+  if(v=="acc"){row.a='<span class=ok>✔ Accept — input parsed successfully</span>';row.t=snap();steps.push(row);break}
+  if(v[0]=="s"){st.push({s:+v.slice(1),y:a,n:N(a,[],"m")});i++;row.a=`<span class=sh>Shift ‘${a}’</span>`+(showSt?` → state ${v.slice(1)}`:"")}
+  else{const p=+v.slice(1),[L,r]=gr[p],kids=st.splice(-r.length).map(x=>x.n),g=E.gt[st.at(-1).s][L];st.push({s:g,y:L,n:N(L,kids,"nt")});row.a=`<span class=rc>Reduce by ${L} → ${r.join(" ")}</span>`+(showSt?` · goto(${st.at(-2).s}, ${L}) = ${g}`:` · handle “${r.join(" ")}”`)}
+  row.t=snap();steps.push(row)}
+ return steps}
+/* ---------- LL(1) ---------- */
+const LLG=[["E",["T","E′"]],["E′",["+","T","E′"]],["E′",["ε"]],["T",["F","T′"]],["T′",["*","F","T′"]],["T′",["ε"]],["F",["(","E",")"]],["F",["id"]]];
+const LLT={E:{id:0,"(":0},"E′":{"+":1,")":2,$:2},T:{id:3,"(":3},"T′":{"+":5,"*":4,")":5,$:5},F:{id:7,"(":6}};
+function runLL(toks){const w=[...toks,"$"],root=N("E",[],"p"),st=[{y:"$"},{y:"E",n:root}],steps=[];let i=0;
+ for(let n=0;n<300;n++){const top=st.at(-1),a=w[i],row={s:st.map(x=>x.y).reverse().join(" "),i:w.slice(i).join(" ")};
+  if(top.y=="$"&&a=="$"){row.a='<span class=ok>✔ Accept — stack and input both at $</span>';row.t=[clone(root)];steps.push(row);break}
+  if(LLT[top.y]){const p=LLT[top.y][a];if(p===undefined){row.a=`<span class=er>✖ Error: M[${top.y}, ${a}] is empty</span>`;row.t=[clone(root)];steps.push(row);break}
+   const[L,r]=LLG[p];st.pop();top.n.c="nt";top.n.k=r.map(s=>N(s,[],s=="ε"?"m":"p"));if(r[0]!="ε")[...top.n.k].reverse().forEach(c=>st.push({y:c.l,n:c}));
+   row.a=`<span class=rc>Expand M[${L}, ${a}] : ${L} → ${r.join(" ")}</span>`}
+  else if(top.y==a){top.n.c="m";st.pop();i++;row.a=`<span class=sh>Match ‘${a}’ — pop &amp; advance</span>`}
+  else{row.a=`<span class=er>✖ Mismatch ‘${top.y}’ vs ‘${a}’</span>`;row.t=[clone(root)];steps.push(row);break}
+  row.t=[clone(root)];steps.push(row)}
+ return steps}
+/* ---------- Backtracking ---------- */
+function runBT(w){const out=[],M="m",P="p",F="f",ALT=[["a","b"],["a"]],rem=i=>w.slice(i).join(" ")||"ε";
+ const T=(c,A,d,ac)=>[N("S",[N("c",[],c),N("A",A,ac||"p"),N("d",[],d)],"nt")],push=(s,i,a,t)=>out.push({s,i:rem(i),a,t});
+ push("S",0,"Start: expand <span class=rc>S → cAd</span>",T(P,[],P));
+ if(w[0]!="c"){push("c A d",0,`<span class=er>✖ Match ‘c’ with ‘${w[0]}’ → MISMATCH. No alternatives left → Reject</span>`,T(F,[],P));return out}
+ push("c A d",1,"<span class=sh>Match ‘c’ ✓</span>",T(M,[],P));
+ for(let ai=0;ai<2;ai++){const alt=ALT[ai],kids=alt.map(x=>N(x,[],P)),form=`c ${alt.join(" ")} d`,mk=d=>T(M,kids,d,"nt");let p=1,ok=true;
+  push("c A d",1,`Expand A: try ${ai?"2nd":"1st"} alternative <span class=rc>A → ${alt.join("")}</span>`,mk(P));
+  for(let j=0;j<alt.length;j++){if(w[p]==alt[j]){kids[j].c=M;p++;push(form,p,`<span class=sh>Match ‘${alt[j]}’ ✓</span>`,mk(P))}
+   else{kids[j].c=F;push(form,p,`<span class=er>✖ Match ‘${alt[j]}’ with ‘${w[p]??"end of input"}’ → MISMATCH</span>`,mk(P));ok=false;break}}
+  if(ok){if(w[p]=="d"){push(form,p+1,"<span class=sh>Match ‘d’ ✓</span>",mk(M));
+    if(p+1<w.length)push(form,p+1,`<span class=er>✖ Rule finished but input remains → Reject</span>`,mk(M));
+    else push(form,p+1,"<span class=ok>✔ Accept — whole input consumed</span>",mk(M));return out}
+   push(form,p,`<span class=er>✖ Match ‘d’ with ‘${w[p]??"end of input"}’ → MISMATCH</span>`,mk(F));ok=false}
+  if(ai==0)push("c A d",1,"<span class=er>↩ BACKTRACK</span>: undo A → ab, reset input pointer, try <span class=rc>2nd alternative A → a</span>",T(M,[],P));
+  else push("c A d",1,"<span class=er>✖ All alternatives of A failed → Reject</span>",T(M,[],P,"f"))}
+ return out}
+/* ---------- tree svg ---------- */
+function svg(f){if(!f||!f.length)return"<p class=lg>(empty — nothing built yet)</p>";let cx=0,md=0,L="",O="";const H=62,W=n=>Math.max(34,n.l.length*9+16);
+ const lay=(n,d)=>{n.d=d;md=Math.max(md,d);if(!n.k.length){n.x=cx+30;cx+=Math.max(60,W(n)+12)}else{n.k.forEach(c=>lay(c,d+1));n.x=(n.k[0].x+n.k.at(-1).x)/2}};
+ f.forEach(t=>{lay(t,0);cx+=24});
+ const dr=n=>{const y=n.d*H+22;n.k.forEach(c=>{L+=`<path class=ln d="M${n.x} ${y+14}C${n.x} ${y+34},${c.x} ${y+H-34},${c.x} ${y+H-14}"/>`;dr(c)});const w=W(n);O+=`<g class="nd ${n.c}"><rect x="${n.x-w/2}" y="${y-14}" width="${w}" height="28" rx="14"/><text x="${n.x}" y="${y+5}">${n.l}</text></g>`};
+ f.forEach(dr);const vw=cx+6,vh=(md+1)*H;return`<svg viewBox="0 0 ${vw} ${vh}" width="${vw}" height="${vh}">${L}${O}</svg>`}
+/* ---------- pages ---------- */
+const LRH=["Build the <b>augmented grammar</b> S′ → S and compute <b>item sets</b> (productions with a • marking progress) using closure and goto.","Each item set becomes a <b>state</b>; transitions on symbols form a DFA that recognises viable prefixes.","Fill the <b>ACTION</b> table (shift, reduce, accept) and the <b>GOTO</b> table.","Parse with a stack of states: look up ACTION[state, lookahead] → <i>shift</i> pushes, <i>reduce</i> pops |RHS| symbols and uses GOTO."];
+const P=[
+{k:"bt",g:"Top-Down",n:"Backtracking",w:"The simplest top-down parser. It builds the parse tree from the start symbol, <b>trying one production at a time</b>. When a choice fails to match the input, it <b>backs up</b> (restores the input pointer) and tries the next alternative.",h:["Start with S and expand the leftmost non-terminal using its first production.","Match terminals with the input; on a match advance the pointer.","On a mismatch, <b>backtrack</b>: undo the last expansion, reset the pointer and try the next alternative.","If all alternatives fail everywhere, reject the input; if input is consumed, accept."],gr:[["S",["c","A","d"]],["A",["a","b"]],["A",["a"]]],note:"Handles any grammar without left recursion, but worst-case time is <b>exponential</b>. Left-recursive rules (A → Aα) loop forever.",ex:["cad","cabd","cbd"]},
+{k:"ll",g:"Top-Down",n:"Predictive Parsing (LL(1))",w:"A <b>non-backtracking</b> top-down parser. A table M[non-terminal, lookahead] tells exactly which production to use, so no guessing is ever needed. Reads input <b>L</b>eft→right, builds a <b>L</b>eftmost derivation with <b>1</b> token of lookahead.",h:["Remove left recursion and left-factor the grammar.","Compute <b>FIRST</b> and <b>FOLLOW</b> sets.","Build the parse table: for A → α put it under every t in FIRST(α) (and FOLLOW(A) if α ⇒ ε).","Run with a stack: <i>terminal on top</i> → match; <i>non-terminal on top</i> → replace it by the RHS found in the table."],gr:LLG,note:"If any table cell holds two productions the grammar is <b>not LL(1)</b>.",ex:["id+id*id","(id+id)*id","id*(id"]},
+{k:"sr",g:"Bottom-Up",n:"Shift-Reduce Parsing",w:"Bottom-up parsing starts from the input tokens and works <b>up to the start symbol</b>, tracing a rightmost derivation in reverse. A stack holds symbols seen so far; the parser either <b>shifts</b> the next token or <b>reduces</b> a handle (RHS on top of stack) to its left-hand side.",h:["<b>Shift</b>: push the next input token onto the stack.","<b>Reduce</b>: when the top of the stack matches a RHS (the <i>handle</i>), pop it and push the LHS.","<b>Accept</b> when the stack is $ S and input is $.","<b>Error</b> if neither shift nor reduce is possible."],gr:SR.slice(1),note:"Decisions here come from an SLR(1) table — see the next pages for how those tables are built. Shift/reduce and reduce/reduce <b>conflicts</b> arise when the choice is ambiguous.",ex:["id+id*id","(id+id)*id","id*(id"],E:["lr0",SR,0]},
+{k:"slr",g:"LR Family",n:"SLR(1) — Simple LR",w:"LR parsers read <b>L</b>eft→right and produce a <b>R</b>ightmost derivation in reverse. SLR uses <b>LR(0) items</b> to build states and only uses FOLLOW sets to decide <i>when to reduce</i> — the simplest and weakest LR method.",h:LRH,gr:CG.slice(1),note:"Reduce A → α is placed under <b>every terminal in FOLLOW(A)</b>. This is coarse, so SLR may report conflicts that more precise methods avoid.",ex:["ccdd","cdd","cdc"],E:["lr0",CG,1]},
+{k:"lalr",g:"LR Family",n:"LALR(1) — Look-Ahead LR",w:"Builds the full LR(1) collection, then <b>merges states that share the same core</b> (same items, different lookaheads). Same table size as SLR, but with the precision of LR(1) lookaheads. This is what <b>Yacc/Bison</b> use.",h:LRH,gr:CG.slice(1),note:"Merging can in rare cases introduce <b>reduce/reduce conflicts</b> that CLR does not have, but never shift/reduce ones.",ex:["ccdd","cdd","cdc"],E:["lalr",CG,1]},
+{k:"clr",g:"LR Family",n:"CLR(1) — Canonical LR",w:"The most powerful LR method. Each item carries its own <b>lookahead symbol</b>: [A → α • β , a]. States are never merged, so reductions happen only when the lookahead is truly valid.",h:LRH,gr:CG.slice(1),note:"Most precise, but the number of states can <b>blow up</b>. Compare the state count here with SLR/LALR for the same grammar.",ex:["ccdd","cdd","cdc"],E:["lr1",CG,1]}];
+const D={bt:{t:"Top-Down",d:"Leftmost",la:"None (trial & error)",gc:"Any CFG without left recursion",bk:"Yes",tb:"No table",cf:"None, but exponential time",tm:"Exponential (worst)",p:3,s:1,m:5,e:5,u:"Prolog-style, hand-written parsers"},
+ll:{t:"Top-Down",d:"Leftmost",la:"1 token",gc:"LL(1) grammars",bk:"No",tb:"Predictive table M[A,t]",cf:"Table cell with 2 productions",tm:"O(n)",p:2,s:5,m:4,e:4,u:"Recursive descent, ANTLR (LL*)"},
+sr:{t:"Bottom-Up",d:"Reverse rightmost",la:"0–1 token",gc:"Handle-prunable / operator grammars",bk:"No",tb:"Stack + handle pruning",cf:"Shift/reduce, reduce/reduce",tm:"O(n)",p:3,s:4,m:4,e:3,u:"Expression evaluators, calculators"},
+slr:{t:"Bottom-Up (LR)",d:"Reverse rightmost",la:"1 token via FOLLOW",gc:"SLR(1) ⊂ LALR(1) ⊂ LR(1)",bk:"No",tb:"ACTION + GOTO (LR(0) states)",cf:"More frequent than LALR/CLR",tm:"O(n)",p:3,s:5,m:5,e:4,u:"Teaching, small tools"},
+lalr:{t:"Bottom-Up (LR)",d:"Reverse rightmost",la:"1 token (merged lookaheads)",gc:"LALR(1) ⊂ LR(1)",bk:"No",tb:"ACTION + GOTO (merged states)",cf:"Rare reduce/reduce from merging",tm:"O(n)",p:4,s:5,m:4,e:3,u:"Yacc, Bison, most compilers"},
+clr:{t:"Bottom-Up (LR)",d:"Reverse rightmost",la:"1 token (per item)",gc:"All LR(1) grammars",bk:"No",tb:"ACTION + GOTO (largest)",cf:"Fewest conflicts",tm:"O(n)",p:5,s:5,m:1,e:2,u:"Theory, strict LR(1) generators"}};
+let cur=0,steps=[],pg,timer,E;
+const nav=$("#nav");let lastG="";
+P.concat([{k:"cmp",g:"Analyse",n:"⚖ Compare"}]).forEach((p,i)=>{if(p.g!=lastG){nav.insertAdjacentHTML("beforeend",`<span class=g>${p.g}</span>`);lastG=p.g}const b=document.createElement("button");b.textContent=p.n.replace(/ —.*|\(.*?\)\s*$/,"").trim()||p.n;b.onclick=()=>show(i);nav.append(b)});
+const prods=(gr)=>gr.map(([l,r],i)=>`<span class=pr>${l} → ${r.join(" ")}</span>`).join("");
+const tok=v=>v.replace(/\s/g,"").match(/id|./g)||[];
+function show(i){clearInterval(timer);[...nav.querySelectorAll("button")].forEach((b,j)=>b.classList.toggle("on",j==i));scrollTo({top:0});
+ if(i==P.length)return compare();pg=P[i];const A=$("#app");
+ A.innerHTML=`<span class=badge>${pg.g}</span><h2>${pg.n}</h2><div class=card><p style="margin:0">${pg.w}</p></div>
+ <div class=g2><div class=card><h3>How it works</h3><ol>${pg.h.map(x=>`<li>${x}</li>`).join("")}</ol></div>
+ <div class=card><h3>Grammar</h3>${prods(pg.gr)}<div class=note>${pg.note}</div></div></div>
+ <div class=card><h3>▶ Live parse trace &amp; parse tree</h3><div class=ctl>
+ <b>Enter input:</b><input id=inp placeholder="type your input here…" size=22 autocomplete=off onkeydown="if(event.key=='Enter')run()"><button class=rb onclick="run()">Parse ▶</button><span class=lg>Try:</span>${pg.ex.map(e=>`<button onclick="$('#inp').value='${e}';run()">${e}</button>`).join("")}</div><div class=ctl>
+ <button onclick="go(0)">⏮</button><button onclick="go(cur-1)">◀</button><button id=pl onclick="play()">▶ Play</button><button onclick="go(cur+1)">▶</button><button onclick="go(steps.length-1)">⏭</button><span id=cnt class=lg></span></div>
+ <div class=sp><div class=tw id=tw></div><div><div class=tv id=tv></div><div class=lg><b style="background:#3b3f94"></b>non-terminal<b style="background:#14532d"></b>matched / token<b style="background:#161d3d;border:1px dashed #4a5588"></b>pending<b style="background:#7f1d1d"></b>failed</div></div></div></div><div id=ex></div>`;
+ let ex="";
+ if(pg.k=="ll")ex=llTables();
+ if(pg.E){E=eng(pg.E[1],pg.E[0]);if(pg.E[2])ex=lrTables(E)}
+ $("#ex").innerHTML=ex;run()}
+function run(){clearInterval(timer);timer=0;const t=tok($("#inp").value);if(!t.length){steps=[];$("#tw").innerHTML=`<p class=lg style="padding:16px">✍️ Type an input string above and press <b>Parse</b> (or Enter). Tokens: ${pg.k=="bt"?"c, a, b, d":pg.k=="ll"||pg.k=="sr"?"id, +, *, ( )":"c, d"}</p>`;$("#tv").innerHTML="";$("#cnt").textContent="";return}steps=pg.k=="bt"?runBT(t):pg.k=="ll"?runLL(t):runLR(E,t,pg.E[2]);
+ const h=pg.k=="bt"?["Sentential form","Remaining input"]:["Stack","Input"];
+ $("#tw").innerHTML=`<table><tr><th>#<th>${h[0]}<th>${h[1]}<th>Action</tr>${steps.map((s,i)=>`<tr id=r${i} onclick="go(${i})"><td>${i+1}<td class=m>${s.s}<td class=m>${s.i}<td>${s.a}</tr>`).join("")}</table>`;go(0)}
+function go(i){if(!steps.length)return;cur=Math.max(0,Math.min(steps.length-1,i));steps.forEach((_,j)=>{$("#r"+j).className=j==cur?"on":j>cur?"fut":""});
+ $("#tv").innerHTML=svg(clone(steps[cur].t));$("#cnt").textContent=`step ${cur+1} / ${steps.length}`;const w=$("#tw"),r=$("#r"+cur);w.scrollTop=r.offsetTop-w.clientHeight/2}
+function play(){if(!steps.length)return;if(timer){clearInterval(timer);timer=0;$("#pl").textContent="▶ Play";return}if(cur>=steps.length-1)go(0);$("#pl").textContent="⏸ Pause";timer=setInterval(()=>{if(cur>=steps.length-1){clearInterval(timer);timer=0;$("#pl").textContent="▶ Play"}else go(cur+1)},1000)}
+function llTables(){const cols=["id","+","*","(",")","$"],rows=Object.keys(LLT);
+ return`<div class=g2><div class=card><h3>FIRST &amp; FOLLOW</h3><table><tr><th>Symbol<th>FIRST<th>FOLLOW</tr>
+ <tr><td>E, T, F<td class=m>{ ( , id }<td class=m>E: { ) , $ } · T: { + ) $ } · F: { * + ) $ }</tr><tr><td>E′<td class=m>{ + , ε }<td class=m>{ ) , $ }</tr><tr><td>T′<td class=m>{ * , ε }<td class=m>{ + ) $ }</tr></table></div>
+ <div class=card><h3>LL(1) parse table M[A, t]</h3><table><tr><th>${cols.map(c=>"<th>"+c).join("")}</tr>${rows.map(r=>`<tr><td><b>${r}</b>${cols.map(c=>{const p=LLT[r][c];return`<td class=m>${p===undefined?"":(LLG[p][0]+"→"+LLG[p][1].join(""))}`}).join("")}</tr>`).join("")}</table></div></div>`}
+function lrTables(E){const ts=E.terms,ns=[...E.nts].filter(x=>x!="S′"&&x!="E′");
+ const cell=v=>!v?"":`<td class="m ${v.includes("/")?"cf":v[0]=="s"?"sh":v[0]=="r"?"rc":"ok"}">${v}`;
+ return`<div class=card><h3>ACTION / GOTO table <span class=lg>— ${E.S.length} states${E.cf.length?` · <span class=er>${E.cf.length} conflict(s)</span>`:" · no conflicts ✔"}</span></h3><div class=tw><table><tr><th rowspan=2>State<th colspan=${ts.length}>ACTION<th colspan=${ns.length}>GOTO</tr><tr>${ts.concat(ns).map(x=>"<th>"+x).join("")}</tr>
+ ${E.S.map((_,i)=>`<tr style="cursor:default"><td><b class=sn>${i}</b>${ts.map(t=>cell(E.act[i][t])||"<td>").join("")}${ns.map(n=>`<td class=m>${E.gt[i][n]??""}`).join("")}</tr>`).join("")}</table></div>
+ <p class=lg>s<i>n</i> = shift &amp; go to state n · r<i>n</i> = reduce by production n (${pg.E[1].map((p,i)=>i?`${i}: ${p[0]}→${p[1].join("")}`:"").filter(Boolean).join(" · ")}) · acc = accept</p></div>
+ <div class=card><h3>Item sets (DFA states)</h3><div class=st>${E.S.map((I,i)=>`<div><h4>I${i}</h4>${itxt(E,I).split("\n").map(x=>x.replace(/•/,"<b style='color:var(--a)'>•</b>")).join("<br>")}${Object.keys(E.T[i]).length?`<em>${Object.entries(E.T[i]).map(([x,j])=>`${x} → I${j}`).join(" · ")}</em>`:""}</div>`).join("")}</div></div>`}
+/* ---------- compare ---------- */
+let ca="slr",cb="clr";
+function compare(){const sc={slr:eng(CG,"lr0").S.length,lalr:eng(CG,"lalr").S.length,clr:eng(CG,"lr1").S.length};
+ const opt=s=>P.map(p=>`<option value=${p.k} ${p.k==s?"selected":""}>${p.n}</option>`).join("");
+ $("#app").innerHTML=`<span class=badge>Analyse</span><h2>⚖ Compare two parsing techniques</h2><div class=card><div class=ctl>Pick: <select id=sa onchange="ca=this.value;cmpT()">${opt(ca)}</select> <b>vs</b> <select id=sb onchange="cb=this.value;cmpT()">${opt(cb)}</select></div><div id=ct></div></div>`;cmpT(sc)}
+function cmpT(sc){sc=sc||{slr:eng(CG,"lr0").S.length,lalr:eng(CG,"lalr").S.length,clr:eng(CG,"lr1").S.length};
+ const a=D[ca],b=D[cb],na=P.find(p=>p.k==ca).n,nb=P.find(p=>p.k==cb).n;
+ const T=[["Approach","t"],["Derivation","d"],["Lookahead","la"],["Grammar class","gc"],["Backtracking","bk"],["Data structure / table","tb"],["Conflicts","cf"],["Time","tm"],["Used in","u"]];
+ const B=[["Parsing power","p"],["Speed","s"],["Memory efficiency","m"],["Ease of implementation","e"]];
+ const bar=(v,w)=>`<td class="${w?"w":""}">${"★".repeat(v)}<span style="opacity:.25">${"★".repeat(5-v)}</span><div class=bar><i style="width:${v*20}%"></i></div>`;
+ let rows=T.map(([l,f])=>`<tr><td>${a[f]}<td>${l}<td>${b[f]}</tr>`).join("")+B.map(([l,f])=>`<tr>${bar(a[f],a[f]>b[f])}<td>${l}${bar(b[f],b[f]>a[f])}</tr>`).join("");
+ const st=k=>sc[k]?`${sc[k]} states`:"—";
+ rows+=`<tr><td>${st(ca)}<td>States (grammar S→CC, C→cC|d)<td>${st(cb)}</tr>`;
+ const win=B.map(([l,f])=>a[f]==b[f]?`tie on ${l.toLowerCase()}`:`<b>${a[f]>b[f]?na:nb}</b> wins on ${l.toLowerCase()}`).join(" · ");
+ $("#ct").innerHTML=`<table class=cm><tr><th>${na}<th>Feature<th>${nb}</tr>${rows}</table><div class=ver><b>Verdict:</b> ${ca==cb?"You selected the same technique twice — pick two different ones.":win+"."}</div>`}
+show(0);
+</script></body></html>
