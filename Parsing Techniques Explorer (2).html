@@ -1,0 +1,164 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Parsing Techniques Explorer</title>
+<style>
+:root{--bg:#f6f8fc;--card:#fff;--ink:#14213d;--mut:#5b6785;--line:#d5dded;--ac:#1d5fb4;--ac2:#e8f0fc;--nt:#e8f0fc;--tm:#e6f6ec;--tmb:#2e8b57;--op:#fff1db;--opb:#d98200;--hl:#e5484d;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0e1424;--card:#172038;--ink:#e8edf8;--mut:#9aa7c7;--line:#2c3a5e;--ac:#6ea8fe;--ac2:#1d2c4f;--nt:#1f2f55;--tm:#16352a;--tmb:#4cc38a;--op:#3a2a10;--opb:#f0a53a;--hl:#ff6b70;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0e1424;--card:#172038;--ink:#e8edf8;--mut:#9aa7c7;--line:#2c3a5e;--ac:#6ea8fe;--ac2:#1d2c4f;--nt:#1f2f55;--tm:#16352a;--tmb:#4cc38a;--op:#3a2a10;--opb:#f0a53a;--hl:#ff6b70;color-scheme:dark}
+*{box-sizing:border-box}html,body{margin:0;background:var(--bg)}body{color:var(--ink);font:15px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
+.w{max-width:1200px;margin:0 auto;padding:18px 14px 40px}h1{font-size:clamp(22px,4vw,32px);margin:0}
+h2{font-size:13px;margin:0 0 8px;text-transform:uppercase;letter-spacing:.05em;color:var(--mut)}.sub,.mut{color:var(--mut)}.sub{margin:4px 0 16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:14px}
+#ex{width:100%;font:600 24px ui-monospace,Menlo,Consolas,monospace;padding:12px 14px;border:2px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink)}#ex:focus{outline:none;border-color:var(--ac)}
+button{font:inherit;cursor:pointer;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:8px;padding:8px 10px}button:hover{border-color:var(--ac)}button:disabled{opacity:.4;cursor:default}
+.kp{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;margin-top:10px;max-width:440px}.kp button{font:600 18px ui-monospace,monospace;padding:8px 0}.kp .op{background:var(--op)}
+.chips,.tabs,.tok,.ctl{display:flex;flex-wrap:wrap;gap:6px}.chips{margin-top:10px}.chips button{font:13px ui-monospace,monospace;border-radius:99px;padding:3px 10px}
+.tabs button{text-align:left}.tabs small{color:var(--mut)}.tabs .on{background:var(--ac);border-color:var(--ac);color:#fff}.tabs .on small{color:#dbe7fb}
+.tk{border:1px solid var(--line);border-radius:8px;padding:2px 10px;font:600 15px ui-monospace,monospace;background:var(--ac2);text-align:center}.tk small{display:block;color:var(--mut);font:11px system-ui}
+.g{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:14px}@media(max-width:860px){.g{grid-template-columns:1fr}}
+.msg{font-size:17px;min-height:84px;border-left:4px solid var(--ac);padding:8px 12px;background:var(--ac2);border-radius:6px}.msg.bad{border-color:var(--hl)}
+.ctl{margin:10px 0;align-items:center}.tw{max-height:300px;overflow:auto;border:1px solid var(--line);border-radius:8px}
+table{border-collapse:collapse;width:100%;font-size:13px}th,td{padding:5px 8px;border-bottom:1px solid var(--line);text-align:left;white-space:nowrap}td{font-family:ui-monospace,Menlo,monospace}
+th{position:sticky;top:0;background:var(--ac2)}tbody tr{cursor:pointer}tr.cur td{background:var(--ac2);font-weight:700}
+.sv{overflow-x:auto;text-align:center;padding:6px 0}.sv svg{display:inline-block;max-width:none}.sv svg[style]{max-width:100%}
+.e{stroke:var(--mut);stroke-width:1.5}.n-n{fill:var(--nt);stroke:var(--ac)}.n-t{fill:var(--tm);stroke:var(--tmb)}.n-o{fill:var(--op);stroke:var(--opb)}svg rect{stroke-width:1.5}svg rect.hl{stroke:var(--hl);stroke-width:3.5}
+svg text{fill:var(--ink);font:600 13px ui-monospace,Menlo,monospace;text-anchor:middle;dominant-baseline:central}
+.lg{font-size:12px;color:var(--mut)}pre{margin:6px 0;white-space:pre-wrap;font:13px/1.6 ui-monospace,Menlo,monospace}summary{cursor:pointer;font-weight:600}
+.big{font-size:22px}.cg{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:14px}
+</style></head><body><div class="w">
+<h1>Parsing Techniques Explorer</h1>
+<p class="sub">Top-down · Bottom-up · LR family — type a calculation, step through every parse, watch the tree grow, then compare. Use ◀ Prev / Next ▶ (or the arrow keys) or press Play · click any row of a trace to jump to that step.</p>
+<div class="card"><h2>1 · Enter a mathematical expression</h2>
+<input id="ex" value="2 + 3 * (4 - 1)" autocomplete="off" spellcheck="false" oninput="compute()" aria-label="Mathematical expression">
+<div class="kp" id="kp"></div><div class="chips" id="chips"></div>
+<p class="lg">Supports + − × ÷ ^ (power, right to left), brackets, decimal numbers and variable names. Type with the keyboard or use the keypad.</p></div>
+<div class="card"><h2>2 · Tokens found by the lexer</h2><div class="tok" id="tok"></div></div>
+<div class="card"><h2>3 · Choose a parsing technique</h2><div class="tabs" id="tabs"></div></div>
+<div id="out"></div>
+<p class="lg">Team 6 · CSA1411 Compiler Design · all four parsers are hand-written in this page so every step can be shown.</p>
+</div>
+<script>
+const $=s=>document.querySelector(s),esc=s=>String(s).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c])),Q=s=>`“${s}”`;
+class SynErr extends Error{}
+let nid=0;const N=(l,t,c=[])=>({id:++nid,l,t,c}),A=(l,c=[])=>({l,c}),cl=n=>({id:n.id,l:n.l,t:n.t,c:n.c.map(cl)});
+const NM={'+':'plus','-':'minus','*':'times','/':'divide','^':'power','(':'open bracket',')':'close bracket'},SYM={'+':'+','-':'−','*':'×','/':'÷','^':'^'};
+const sh=t=>t.k=='$'?'the end of the expression':Q(t.v),at=t=>`Syntax error at ${sh(t)} (position ${t.p+1})`;
+function lex(s){const T=[];let i=0,m;while(i<s.length){const ch=s[i],r=s.slice(i);if(/\s/.test(ch)){i++;continue}
+if(m=/^(\d+\.?\d*|\.\d+)/.exec(r)){T.push({k:'id',v:m[0],p:i,num:1});i+=m[0].length}
+else if(m=/^[A-Za-z_]\w*/.exec(r)){T.push({k:'id',v:m[0],p:i});i+=m[0].length}
+else if('+-*/^()'.includes(ch)){T.push({k:ch,v:ch,p:i});i++}else throw new SynErr(`Invalid character ${Q(ch)} at position ${i+1}.`)}
+let d=0;for(const t of T){if(t.k=='(')d++;if(t.k==')'&&--d<0)throw new SynErr(`Unmatched closing bracket at position ${t.p+1}.`)}
+if(d)throw new SynErr('A closing bracket is missing — the brackets are not balanced.');
+if(!T.length)throw new SynErr('Type an expression, for example 2 + 3 * (4 - 1).');T.push({k:'$',v:'$',p:s.length});return T}
+/* ---------- Recursive descent ---------- */
+function RD(T,S){let i=0,root=null;const pk=()=>T[i],rest=()=>T.slice(i).map(t=>t.v).join(' '),add=(m,h,row)=>S.push({m,f:[cl(root)],h,row}),is=(...k)=>k.includes(pk().k),
+bad=x=>{throw new SynErr(`${at(pk())}: expected ${x}.`)};
+const nt=(nm,p,rule)=>{const n=N(nm,'n');if(p)p.c.push(n);else root=n;add(`Call ${nm}() — it applies the rule ${rule}. A new ${nm} node is attached to the tree.`,n.id,['call '+nm+'()',rule,rest()]);return n};
+const tm=n=>{const t=pk(),x=N(t.v,'t');n.c.push(x);i++;add(`match(${Q(t.v)}) — the next token is ${Q(t.v)}, so it is consumed and added as a leaf.`,x.id,['match',t.v,rest()])};
+function E(p){const n=nt('E',p,'E → T { (+ | −) T }');let a=Tm(n);while(is('+','-')){const o=pk().k;tm(n);a=A(o,[a,Tm(n)])}return a}
+function Tm(p){const n=nt('T',p,'T → F { (× | ÷) F }');let a=F(n);while(is('*','/')){const o=pk().k;tm(n);a=A(o,[a,F(n)])}return a}
+function F(p){const n=nt('F',p,'F → P [ ^ F ]');const a=P(n);if(is('^')){tm(n);return A('^',[a,F(n)])}return a}
+function P(p){const n=nt('P',p,'P → ( E ) | number | variable');if(is('(')){tm(n);const a=E(n);if(!is(')'))bad('a closing bracket');tm(n);return a}if(is('id')){const v=pk().v;tm(n);return A(v)}bad('a number, a variable or an open bracket')}
+const ast=E(null);if(!is('$'))bad('an operator or the end of the expression');
+add('The whole input has been consumed and E() returned — the expression is valid.',root.id,['accept','','$']);return{ast,f:[root]}}
+/* ---------- LL(1) ---------- */
+const TB={E:{id:['T','E′'],'(':['T','E′']},'E′':{'+':['+','T','E′'],'-':['-','T','E′'],')':[],'$':[]},T:{id:['F','T′'],'(':['F','T′']},'T′':{'*':['*','F','T′'],'/':['/','F','T′'],'+':[],'-':[],')':[],'$':[]},F:{id:['P','F′'],'(':['P','F′']},'F′':{'^':['^','F'],'*':[],'/':[],'+':[],'-':[],')':[],'$':[]},P:{id:['id'],'(':['(','E',')']}};
+function llAst(n){const c=n.c;if(n.l=='E'||n.l=='T'){let a=llAst(c[0]),r=c[1];while(r.c.length==3){a=A(r.c[0].l,[a,llAst(r.c[1])]);r=r.c[2]}return a}
+if(n.l=='F'){const a=llAst(c[0]),f=c[1];return f.c[0].l=='^'?A('^',[a,llAst(f.c[1])]):a}return c.length==3?llAst(c[1]):A(c[0].l)}
+function LL(T,S){const root=N('E','n'),st=[{s:'$'},{s:'E',n:root}];let i=0;
+for(;;){const X=st[st.length-1],a=T[i],sk=st.map(x=>x.s).reverse().join(' '),rs=T.slice(i).map(t=>t.v).join(' '),r=(m,h,ac)=>S.push({m,f:[cl(root)],h,row:[sk,rs,ac]});
+if(X.s=='$'){if(a.k!='$')throw new SynErr(`${at(a)}: extra input after a complete expression.`);r('The stack top is $ and the input is also $ — the expression is accepted.',root.id,'accept');break}
+if(!TB[X.s]){if(X.s!=a.k)throw new SynErr(`${at(a)}: expected ${X.s=='id'?'a number or variable':Q(X.s)}.`);X.n.l=a.v;st.pop();i++;r(`The terminal ${Q(a.v)} on the stack matches the input token, so it is popped and the input advances.`,X.n.id,'match '+a.v);continue}
+const rhs=TB[X.s][a.k];if(!rhs)throw new SynErr(`${at(a)}: the table has no rule for ${X.s} here.`);
+st.pop();const ks=(rhs.length?rhs:['ε']).map(s=>N(s,s=='ε'||!TB[s]?'t':'n'));X.n.c=ks;for(let j=rhs.length-1;j>=0;j--)st.push({s:rhs[j],n:ks[j]});
+r(`Table entry [${X.s}, ${a.k}] gives ${X.s} → ${rhs.join(' ')||'ε'}. Pop ${X.s}, push the right-hand side in reverse order and add its children to the tree.`,X.n.id,X.s+' → '+(rhs.join(' ')||'ε'))}
+return{ast:llAst(root),f:[root]}}
+/* ---------- Shunting-Yard ---------- */
+function SY(T,S){const out=[],ops=[],ns=[],pr={'+':1,'-':1,'*':2,'/':2,'^':3};let want=1;
+const row=(t,ac)=>[t,ops.join(' ')||'—',out.join(' ')||'—',ac],put=(m,h,t,ac)=>S.push({m,f:ns.map(cl),h,row:row(t,ac)});
+const pop=t=>{const o=ops.pop(),b=ns.pop(),a=ns.pop(),n=N(o,'o',[a,b]);ns.push(n);out.push(o);put(`Pop ${Q(o)} from the operator stack to the output and join the two latest operands under a new ${Q(o)} node.`,n.id,t,'pop '+o)};
+for(const t of T){if(t.k=='$')break;const v=t.v;
+if(t.k=='id'||t.k=='('){if(!want)throw new SynErr(`${at(t)}: an operator is missing before it.`)}
+else if(want)throw new SynErr(`${at(t)}: an operand is missing before it.`);
+if(t.k=='id'){const n=N(v,'t');ns.push(n);out.push(v);want=0;put(`Operand ${Q(v)} goes straight to the output queue and becomes a one-node tree.`,n.id,v,'output '+v)}
+else if(t.k=='('){ops.push('(');put('Open bracket: push it on the operator stack. It marks where a sub-expression starts.',0,v,'push (')}
+else if(t.k==')'){while(ops[ops.length-1]!='(')pop(v);ops.pop();put('Close bracket: operators were popped until the matching open bracket, which is then discarded.',ns[ns.length-1].id,v,'discard (')}
+else{const ra=t.k=='^';while(ops.length&&ops[ops.length-1]!='('&&(pr[ops[ops.length-1]]>pr[t.k]||(pr[ops[ops.length-1]]==pr[t.k]&&!ra)))pop(v);ops.push(t.k);want=1;
+put(`Operator ${Q(v)} is pushed on the operator stack, after popping operators of higher priority${ra?'':' or equal priority (left to right)'}.`,0,v,'push '+v)}}
+if(want)throw new SynErr('Syntax error: the expression ends where an operand was expected.');
+while(ops.length)pop('end');
+S.push({m:'All tokens are read and the remaining operators moved to the output — the tree is complete. Postfix (RPN): '+out.join(' '),f:ns.map(cl),h:ns[0].id,row:['end','—',out.join(' '),'done']});
+const toA=n=>A(n.l,n.c.map(toA));return{ast:toA(ns[0]),f:ns}}
+/* ---------- SLR(1) ---------- */
+const G=[['S′',['E']],['E',['E','+','T']],['E',['E','-','T']],['E',['T']],['T',['T','*','F']],['T',['T','/','F']],['T',['F']],['F',['P','^','F']],['F',['P']],['P',['(','E',')']],['P',['id']]];
+let TBL;function tables(){if(TBL)return TBL;const NT=new Set(G.map(g=>g[0])),key=I=>I.map(z=>z.join('.')).sort().join('|');
+const clo=I=>{const s=[...I];for(let k=0;k<s.length;k++){const[p,d]=s[k],X=G[p][1][d];if(X&&NT.has(X))G.forEach((g,r)=>{if(g[0]==X&&!s.some(z=>z[0]==r&&z[1]==0))s.push([r,0])})}return s};
+const sets=[clo([[0,0]])],tr=[];
+for(let k=0;k<sets.length;k++){tr[k]={};new Set(sets[k].map(([p,d])=>G[p][1][d]).filter(Boolean)).forEach(X=>{const J=clo(sets[k].filter(([p,d])=>G[p][1][d]==X).map(([p,d])=>[p,d+1])),kj=key(J);let j=sets.findIndex(s=>key(s)==kj);if(j<0){j=sets.length;sets.push(J)}tr[k][X]=j})}
+const FI={},FO={};NT.forEach(x=>{FI[x]=new Set;FO[x]=new Set});FO['S′'].add('$');const first=s=>NT.has(s)?FI[s]:new Set([s]);let ch=1;
+while(ch){ch=0;G.forEach(([a,r])=>first(r[0]).forEach(t=>{if(!FI[a].has(t)){FI[a].add(t);ch=1}}))}ch=1;
+while(ch){ch=0;G.forEach(([a,r])=>r.forEach((X,i)=>{if(!NT.has(X))return;(i+1<r.length?first(r[i+1]):FO[a]).forEach(t=>{if(!FO[X].has(t)){FO[X].add(t);ch=1}})}))}
+const act=sets.map(()=>({}));sets.forEach((I,k)=>I.forEach(([p,d])=>{const[a,r]=G[p];if(d<r.length){if(!NT.has(r[d]))act[k][r[d]]=['s',tr[k][r[d]]]}else if(p==0)act[k]['$']=['acc'];else FO[a].forEach(t=>{act[k][t]=['r',p]})}));
+return TBL={act,tr}}
+const slrAst=n=>{const c=n.c;if(n.t=='t')return A(n.l);if(c.length==1)return slrAst(c[0]);if(n.l=='P')return slrAst(c[1]);return A(c[1].l,[slrAst(c[0]),slrAst(c[2])])};
+function SLR(T,S){const{act,tr}=tables(),st=[{q:0}];let i=0;
+for(;;){const top=st[st.length-1],a=T[i],ac=act[top.q][a.k],sk=st.map(x=>(x.y?x.y+' ':'')+x.q).join(' '),rs=T.slice(i).map(t=>t.v).join(' '),fr=()=>st.filter(x=>x.n).map(x=>cl(x.n));
+if(!ac)throw new SynErr(`${at(a)}: the SLR table has no action for state ${top.q} on this token.`);
+if(ac[0]=='s'){const n=N(a.v,'t');st.push({q:ac[1],y:a.v,n});i++;S.push({m:`Shift: move ${Q(a.v)} onto the stack and go to state ${ac[1]}. A leaf is created for it.`,f:fr(),h:n.id,row:[sk,rs,'shift → '+ac[1]]})}
+else if(ac[0]=='r'){const[lhs,r]=G[ac[1]],kids=st.splice(st.length-r.length).map(x=>x.n),g=tr[st[st.length-1].q][lhs],n=N(lhs,'n',kids);st.push({q:g,y:lhs,n});
+S.push({m:`Reduce by rule ${ac[1]}: ${lhs} → ${r.join(' ')}. The top ${r.length} stack symbol(s) become the children of a new ${lhs} node; then go to state ${g}.`,f:fr(),h:n.id,row:[sk,rs,`reduce ${lhs} → ${r.join(' ')}`]})}
+else{S.push({m:'Accept: the whole input has been reduced to the start symbol E.',f:fr(),h:st[st.length-1].n.id,row:[sk,rs,'accept']});break}}
+const root=st[st.length-1].n;return{ast:slrAst(root),f:[root]}}
+/* ---------- Tree drawing ---------- */
+function lay(n,d,c){n.w=Math.max(34,n.l.length*9+18);n.d=d;if(!n.c.length){n.x=c.x+n.w/2;c.x+=n.w+18}else{n.c.forEach(k=>lay(k,d+1,c));n.x=(n.c[0].x+n.c[n.c.length-1].x)/2}c.md=Math.max(c.md,d)}
+function tree(f,h,fit){if(!f.length)return'<p class="mut">The tree is empty.</p>';const c={x:8,md:0};f.forEach(r=>{lay(r,0,c);c.x+=22});const W=Math.max(c.x,120),H=c.md*62+52;let e='',nd='';
+const walk=n=>{n.c.forEach(k=>{e+=`<line class="e" x1="${n.x}" y1="${n.d*62+38}" x2="${k.x}" y2="${k.d*62+10}"/>`;walk(k)});nd+=`<rect class="n-${n.t}${h&&n.id==h?' hl':''}" x="${n.x-n.w/2}" y="${n.d*62+10}" width="${n.w}" height="28" rx="${n.t=='n'?6:14}"/><text x="${n.x}" y="${n.d*62+24}">${esc(n.l)}</text>`};f.forEach(walk);
+return`<svg viewBox="0 0 ${W} ${H}" ${fit?'style="width:100%;height:auto"':`width="${W}" height="${H}"`} role="img" aria-label="Parse tree">${e}${nd}</svg>`}
+/* ---------- Evaluation ---------- */
+const str=a=>a.c.length?`(${a.l} ${a.c.map(str).join(' ')})`:a.l,an=a=>({id:0,l:a.l,t:a.c.length?'o':'t',c:a.c.map(an)});
+function ev(a,L){if(!a.c.length){if(isNaN(a.l))throw 0;return+a.l}const[x,y]=a.c.map(c=>ev(c,L));let r;
+if(a.l=='+')r=x+y;else if(a.l=='-')r=x-y;else if(a.l=='*')r=x*y;else if(a.l=='/'){if(y==0)throw new SynErr('Division by zero is undefined.');r=x/y}else r=Math.pow(x,y);
+r=+r.toPrecision(12);L.push(`${x} ${SYM[a.l]} ${y} = ${r}`);return r}
+function ans(a){const L=[];let h;try{const v=ev(a,L);h=`<p class="big">${esc(expr)} = <b>${v}</b></p>${L.length?`<ol>${L.map(x=>`<li>${esc(x)}</li>`).join('')}</ol>`:''}`}
+catch(e){h=e instanceof SynErr?`<div class="msg bad">${e.message}</div>`:`<p>The expression contains variables, so it cannot be reduced to one number. Its structure is ${esc(str(a))}.</p>`}
+return`<div class="card"><h2>Answer — how the value is computed</h2><p class="mut">Operators that sit deepest in the tree are evaluated first.</p>${h}</div>`}
+/* ---------- App ---------- */
+const TECH={
+rd:{n:'Recursive Descent',d:'top-down',fn:RD,cols:['Action','Rule / token','Remaining input'],g:'E → T { (+ | −) T }\nT → F { (× | ÷) F }\nF → P [ ^ F ]\nP → ( E ) | number | variable',h:'One function per grammar rule. Every call adds a node, so the tree grows from the root downwards. Loops handle repeated + − × ÷ (left to right); ^ recurses to the right.'},
+ll:{n:'LL(1)',d:'top-down',fn:LL,cols:['Stack (top first)','Input','Action'],g:'E → T E′\nE′ → + T E′ | − T E′ | ε\nT → F T′\nT′ → × F T′ | ÷ F T′ | ε\nF → P F′\nF′ → ^ F | ε\nP → ( E ) | id',h:'A table-driven predictive parser: a stack plus one token of lookahead picks every rule. Left recursion is not allowed, so the helper symbols E′, T′ and F′ take its place.'},
+sy:{n:'Shunting-Yard',d:'bottom-up',fn:SY,cols:['Token','Operator stack','Output queue','Action'],g:'Priority:  ^ (3, right to left)  >  × ÷ (2)  >  + − (1)\nOperands go to the output queue.\nAn operator first pops stack operators of higher priority (or equal, if left-associative).',h:'Dijkstra’s operator-precedence method. Every pop joins two operands under a new operator node, so the tree is built from the leaves upwards.'},
+slr:{n:'SLR(1)',d:'bottom-up',fn:SLR,cols:['Stack (state, symbol …)','Input','Action'],g:G.slice(1).map((g,i)=>`${i+1}. ${g[0]} → ${g[1].join(' ')}`).join('\n'),h:'A shift-reduce parser driven by an LR(0) automaton and FOLLOW sets (built live in this page). Shifts push leaves; each reduce joins stack symbols under a new node.'}};
+const CH=['2 + 3 * (4 - 1)','10 - 4 - 3','2 ^ 3 ^ 2','(8 + 2) * (6 - 4) / 5','12 / 3 * 2 + 1','(a + b) * c'];
+let tech='rd',R={},step=0,timer=0,view='parse',toks=null,errMsg='',expr='';
+function exec(fn,T){nid=0;const S=[];try{const r=fn(T,S);return{S,ast:r.ast,f:r.f,ok:1}}catch(e){if(!(e instanceof SynErr))throw e;const l=S[S.length-1],f=l?l.f:[];S.push({m:'✗ '+e.message,f,h:0,row:['error',e.message,'']});return{S,f,ok:0}}}
+function compute(){stop();expr=$('#ex').value.replace(/×/g,'*').replace(/÷/g,'/').replace(/−/g,'-').trim();R={};
+try{toks=lex(expr);for(const k in TECH)R[k]=exec(TECH[k].fn,toks)}catch(e){if(!(e instanceof SynErr))throw e;toks=null;errMsg=e.message}step=0;draw()}
+function draw(){$('#tabs').innerHTML=[...Object.keys(TECH),'cmp'].map(k=>`<button class="${tech==k?'on':''}" onclick="sel('${k}')">${k=='cmp'?'Compare all':TECH[k].n}<br><small>${k=='cmp'?'side by side':TECH[k].d}</small></button>`).join('');
+if(!toks){$('#tok').innerHTML='<span class="mut">—</span>';$('#out').innerHTML=`<div class="card"><div class="msg bad">${esc(errMsg)}</div></div>`;return}
+$('#tok').innerHTML=toks.slice(0,-1).map(t=>`<div class="tk">${esc(t.v)}<small>${t.k=='id'?(t.num?'number':'variable'):NM[t.k]}</small></div>`).join('');
+$('#out').innerHTML=tech=='cmp'?cmp():main();const tw=$('.tw'),cr=$('tr.cur');if(tw&&cr)tw.scrollTop=cr.getBoundingClientRect().top-tw.getBoundingClientRect().top+tw.scrollTop-tw.clientHeight/2}
+function main(){const T=TECH[tech],r=R[tech],S=r.S,n=S.length,c=S[step],bad=c.row[0]=='error';let tr='';
+S.forEach((s,i)=>tr+=`<tr class="${i==step?'cur':''}" onclick="go(${i})"><td>${i+1}</td>${s.row.map(x=>`<td>${esc(x)}</td>`).join('')}</tr>`);
+const tv=view=='ast'&&r.ok?[an(r.ast)]:c.f;
+return`<details class="card" open><summary>${T.n} (${T.d}) — grammar and idea</summary><pre>${esc(T.g)}</pre><p class="mut">${esc(T.h)}</p></details>
+<div class="g"><div class="card"><h2>Step-by-step explanation</h2><div class="msg${bad?' bad':''}"><b>Step ${step+1} of ${n}.</b> ${esc(c.m)}</div>
+<div class="ctl"><button onclick="go(0)">⏮</button><button onclick="go(step-1)">◀ Prev</button><button onclick="play()">${timer?'⏸ Pause':'▶ Play'}</button><button onclick="go(step+1)">Next ▶</button><button onclick="go(${n-1})">⏭</button></div>
+<div class="tw"><table><thead><tr><th>#</th>${T.cols.map(x=>`<th>${x}</th>`).join('')}</tr></thead><tbody>${tr}</tbody></table></div></div>
+<div class="card"><h2>${view=='ast'&&r.ok?'Abstract syntax tree':'Parse tree'}</h2><div class="tabs"><button class="${view=='parse'?'on':''}" onclick="vw('parse')">Parse tree (grows step by step)</button><button class="${view=='ast'?'on':''}" onclick="vw('ast')" ${r.ok?'':'disabled'}>Abstract syntax tree (final)</button></div>
+<div class="sv">${tree(tv,view=='ast'?0:c.h)}</div><p class="lg">Blue = non-terminal · Green = token (terminal) · Orange = operator node · Red outline = node just added</p></div></div>${r.ok?ans(r.ast):''}`}
+function cmp(){const base=R.rd.ok?str(R.rd.ast):null,cnt=n=>1+n.c.reduce((s,k)=>s+cnt(k),0),ht=n=>n.c.length?1+Math.max(...n.c.map(ht)):0;let rows='',cards='';
+for(const k in TECH){const r=R[k],T=TECH[k];let us='—';if(r.ok){const t0=performance.now();for(let i=0;i<100;i++)exec(T.fn,toks);us=((performance.now()-t0)*10).toFixed(0)}
+rows+=`<tr><td>${T.n}</td><td>${T.d}</td><td>${r.S.length}</td><td>${r.ok?r.f.reduce((s,x)=>s+cnt(x),0):'—'}</td><td>${r.ok?Math.max(...r.f.map(ht)):'—'}</td><td>${r.ok?(str(r.ast)==base?'✓ same':'✗ differs'):'error'}</td><td>${us}</td></tr>`;
+cards+=`<div class="card"><h2>${T.n} · ${T.d}</h2><div class="sv">${tree(r.f,0,1)}</div></div>`}
+const ok=R.rd.ok;return`<div class="card"><h2>Comparison on the same input</h2><div class="tw"><table><thead><tr><th>Technique</th><th>Direction</th><th>Steps</th><th>Tree nodes</th><th>Height</th><th>Same AST as RD?</th><th>Avg µs / parse</th></tr></thead><tbody>${rows}</tbody></table></div>
+<p class="mut">Tree shapes differ on purpose: recursive descent folds repeated operators into one node, LL(1) adds the helper nodes E′ T′ F′, Shunting-Yard builds operator nodes directly, and SLR(1) follows the left-recursive grammar. Yet the final abstract syntax tree is the same.</p></div><div class="cg">${cards}</div>${ok?ans(R.rd.ast):''}`}
+function sel(k){tech=k;step=0;stop();draw()}function vw(v){view=v;draw()}
+function stop(){clearInterval(timer);timer=0}
+function go(i){if(tech=='cmp'||!toks)return;stop();step=Math.max(0,Math.min(i,R[tech].S.length-1));draw()}
+function play(){if(timer){stop();draw();return}const n=R[tech].S.length;if(step>=n-1)step=0;timer=setInterval(()=>{if(step>=n-1){stop()}else step++;draw()},1100);draw()}
+function kp(v){const e=$('#ex');let a=e.selectionStart,b=e.selectionEnd;if(v=='C'){e.value='';a=b=0}else if(v=='B'){if(a==b&&a>0)a--;e.value=e.value.slice(0,a)+e.value.slice(b);b=a}else{e.value=e.value.slice(0,a)+v+e.value.slice(b);a=b=a+v.length}e.focus();e.setSelectionRange(a,a);compute()}
+addEventListener('keydown',e=>{if(e.target.tagName=='INPUT')return;if(e.key=='ArrowRight')go(step+1);if(e.key=='ArrowLeft')go(step-1)});
+$('#kp').innerHTML=[['7'],['8'],['9'],['÷','/'],['('],[')'],['4'],['5'],['6'],['×','*'],['^'],['⌫','B'],['1'],['2'],['3'],['−','-'],['.'],['C'],['0'],['+'],['a'],['b'],['c'],['x']].map(([l,v=l])=>`<button class="${'+-*/^'.includes(v)?'op':''}" onclick="kp('${v}')" aria-label="${l}">${l}</button>`).join('');
+$('#chips').innerHTML=CH.map((c,i)=>`<button onclick="$('#ex').value=CH[${i}];compute()">${c}</button>`).join('');
+compute();
+</script></body></html>
